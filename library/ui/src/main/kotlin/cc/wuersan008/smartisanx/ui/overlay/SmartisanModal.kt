@@ -1,5 +1,7 @@
 package cc.wuersan008.smartisanx.ui.overlay
 
+import android.graphics.Color as AndroidColor
+import android.os.Build
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.annotation.DrawableRes
@@ -11,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -33,6 +36,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import kotlinx.coroutines.delay
 import cc.wuersan008.smartisanx.ui.anim.SmartisanAccelerate
 import cc.wuersan008.smartisanx.ui.anim.SmartisanDecelerate
@@ -92,14 +96,28 @@ fun SmartisanModal(
     dimAmount: Float = 0.54f,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // 贴底弹层铺到导航栏后面（边到边）：底色延伸进导航栏区域，内容由各弹层按
+    // `WindowInsets.navigationBars` 留出。居中弹窗仍让窗口避开系统栏。
+    val colors = LocalSmartisanColors.current
     Dialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = !bottom),
     ) {
         // Dialog 的内容视图是 DialogLayout，它实现了 DialogWindowProvider，可以直接拿到窗口。
         val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect {
             dialogWindow?.apply {
+                if (bottom) {
+                    // 窗口本身也要能伸到导航栏下面：Android 11 起对话框窗口默认按系统栏收缩。
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        attributes = attributes.apply { fitInsetsTypes = 0 }
+                    }
+                    // 导航栏透明、不加对比遮罩，按钮颜色跟随浅色 / 深色色板。
+                    @Suppress("DEPRECATION")
+                    navigationBarColor = AndroidColor.TRANSPARENT
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isNavigationBarContrastEnforced = false
+                    WindowCompat.getInsetsController(this, decorView).isAppearanceLightNavigationBars = colors.isLight
+                }
                 setBackgroundDrawableResource(android.R.color.transparent)
                 if (dimAmount > 0f) {
                     addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
@@ -118,7 +136,8 @@ fun SmartisanModal(
             }
         }
         Column(
-            modifier = modifier.fillMaxWidth(),
+            // 贴底弹层铺到导航栏后面，但上沿不能伸进状态栏：内容很长时窗口会顶到屏幕顶端。
+            modifier = modifier.fillMaxWidth().then(if (bottom) Modifier.statusBarsPadding() else Modifier),
             horizontalAlignment = Alignment.CenterHorizontally,
             content = content,
         )

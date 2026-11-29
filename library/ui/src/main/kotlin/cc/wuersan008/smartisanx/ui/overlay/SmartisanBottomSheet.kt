@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -106,7 +107,9 @@ fun SmartisanBottomSheet(
                         translationY = (1f - progress) * size.height
                     }
                     .clip(shapes.sheet)
-                    .then(backgroundModifier),
+                    .then(backgroundModifier)
+                    // 窗口铺到导航栏后面：底色延伸进去，内容让开导航栏。
+                    .navigationBarsPadding(),
         ) {
             if (title != null) {
                 SmartisanDialogTitleBar(title = title, onDismiss = dismiss)

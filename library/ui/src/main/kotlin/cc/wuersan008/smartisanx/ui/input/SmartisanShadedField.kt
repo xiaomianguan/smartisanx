@@ -15,19 +15,29 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cc.wuersan008.smartisanx.ui.basic.SmartisanText
 import cc.wuersan008.smartisanx.core.interaction.rememberSmartisanInteractionSource
 import cc.wuersan008.smartisanx.core.theme.LocalSmartisanColors
 import cc.wuersan008.smartisanx.core.theme.LocalSmartisanTypography
 import cc.wuersan008.smartisanx.core.utils.smartisanDrawableBackground
 import cc.wuersan008.smartisanx.ui.R
 
-/** 短信快捷回复编辑框使用的单行内凹输入框。 */
+/**
+ * 单行内凹输入框（短信快捷回复编辑框）。
+ *
+ * 用在周围没有卡片或分隔线把它衬出来的地方，例如对话框里的输入框。
+ *
+ * @param placeholder 内容为空时显示的提示文字，用 `textHint` 色。
+ * @param keyboardOptions 键盘类型与回车动作，默认与原先一致（`ImeAction.Done`）。
+ */
 @Composable
 fun SmartisanShadedField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    placeholder: String = "",
+    keyboardOptions: KeyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
 ) {
     val colors = LocalSmartisanColors.current
     val interaction = rememberSmartisanInteractionSource()
@@ -45,18 +55,19 @@ fun SmartisanShadedField(
             else -> R.drawable.sos_android_drawable_textfield_default_smartisanos_dark
         }
     }
+    val textStyle = LocalSmartisanTypography.current.body.copy(
+        color = if (enabled) colors.textPrimary else colors.textDisabled,
+        fontSize = 14.sp,
+    )
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier,
         enabled = enabled,
         singleLine = true,
-        textStyle = LocalSmartisanTypography.current.body.copy(
-            color = if (enabled) colors.textPrimary else colors.textDisabled,
-            fontSize = 14.sp,
-        ),
+        textStyle = textStyle,
         cursorBrush = SolidColor(colors.accent),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardOptions = keyboardOptions,
         interactionSource = interaction,
         decorationBox = { inner ->
             Box(
@@ -64,6 +75,13 @@ fun SmartisanShadedField(
                     .smartisanDrawableBackground(background).padding(horizontal = 12.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
+                if (value.isEmpty() && placeholder.isNotEmpty()) {
+                    SmartisanText(
+                        text = placeholder,
+                        style = textStyle.copy(color = colors.textHint),
+                        maxLines = 1,
+                    )
+                }
                 inner()
             }
         },

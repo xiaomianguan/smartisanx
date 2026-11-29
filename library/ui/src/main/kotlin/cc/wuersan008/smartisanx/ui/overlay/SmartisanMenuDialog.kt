@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -149,6 +150,8 @@ fun SmartisanMenuDialog(
                         Modifier.fillMaxWidth()
                             .weight(1f, fill = false)
                             .then(contentBackgroundModifier)
+                            // 没有确认区时动作区是最后一段：底色铺到导航栏后面，内容让开导航栏。
+                            .then(if (confirmText == null) Modifier.navigationBarsPadding() else Modifier)
                             .verticalScroll(rememberScrollState())
                             .padding(
                                 horizontal = SmartisanDimens.MenuHorizontalMargin,
@@ -164,6 +167,8 @@ fun SmartisanMenuDialog(
                         modifier =
                             Modifier.fillMaxWidth()
                                 .then(contentBackgroundModifier)
+                                // 确认区是最后一段：底色铺到导航栏后面，按钮让开导航栏。
+                                .navigationBarsPadding()
                                 .padding(
                                     start = SmartisanDimens.MenuHorizontalMargin,
                                     end = SmartisanDimens.MenuHorizontalMargin,
