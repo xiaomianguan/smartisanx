@@ -189,6 +189,7 @@ fun SmartisanMenuDialog(
                         )
                     }
                 }
+                SmartisanSheetBottomBleed(contentBackgroundModifier)
             }
         }
     }

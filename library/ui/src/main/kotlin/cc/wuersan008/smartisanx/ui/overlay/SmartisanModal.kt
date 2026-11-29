@@ -13,6 +13,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -306,3 +311,21 @@ internal fun rememberSmartisanOverlayProgress(visible: Boolean): Float {
  */
 internal val LocalSmartisanModalDismiss: ProvidableCompositionLocal<(() -> Unit)?> =
     staticCompositionLocalOf { null }
+
+/**
+ * 贴底弹层底边以下再画一截同样的底色。
+ *
+ * 内容比屏幕还高时，Compose 对话框的内容区停在屏幕底边上方几 dp（R2 / K20 实测约 7dp），
+ * 露出后面的页面；这截底色从弹层底边往下延伸，把那一条盖住。放在弹层最后，高度为 0，不占位。
+ */
+@Composable
+internal fun SmartisanSheetBottomBleed(background: Modifier) {
+    Box(Modifier.fillMaxWidth().height(0.dp)) {
+        Box(
+            Modifier.fillMaxWidth()
+                .wrapContentHeight(Alignment.Top, unbounded = true)
+                .requiredHeight(48.dp)
+                .then(background),
+        )
+    }
+}
