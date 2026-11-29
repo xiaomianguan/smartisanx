@@ -1140,13 +1140,15 @@ data class SmartisanHiddenRowAction(
 @Composable fun SmartisanDialog(
     onDismissRequest: () -> Unit, title: String, modifier: Modifier = Modifier,
     confirmText: String = "OK", dismissText: String? = null,
-    confirmEnabled: Boolean = true, onConfirm: () -> Unit,
+    confirmEnabled: Boolean = true, confirmColor: Color = Color.Unspecified,
+    onConfirm: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 )
 
 @Composable fun SmartisanConfirmDialog(
     onDismissRequest: () -> Unit, title: String, message: String,
-    confirmText: String = "OK", dismissText: String = "Cancel", onConfirm: () -> Unit,
+    confirmText: String = "OK", dismissText: String = "Cancel", confirmColor: Color = Color.Unspecified,
+    onConfirm: () -> Unit,
 )
 
 @Composable fun SmartisanMenuDialog(

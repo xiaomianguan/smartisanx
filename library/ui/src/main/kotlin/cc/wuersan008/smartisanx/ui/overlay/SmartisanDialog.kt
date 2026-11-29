@@ -337,6 +337,7 @@ fun SmartisanDialogButton(
  * @param dismissText 取消按钮文字；原版布局固定是「取消 | 确定」两个等宽按钮，
  *   因此为 null 时按原版默认文案「取消」绘制。
  * @param confirmEnabled 确认按钮是否可用。
+ * @param confirmColor 确认按钮文字颜色；默认是强调蓝，删除等危险操作可传警示红。
  * @param onConfirm 确认回调。
  * @param content 弹窗内容，纵向排列，默认带 18dp 左右、16dp 上下留白。
  */
@@ -348,6 +349,7 @@ fun SmartisanDialog(
     confirmText: String? = null,
     dismissText: String? = null,
     confirmEnabled: Boolean = true,
+    confirmColor: Color = Color.Unspecified,
     onConfirm: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -407,6 +409,7 @@ fun SmartisanDialog(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 enabled = confirmEnabled,
                 accent = true,
+                contentColor = confirmColor,
             )
         }
     }
@@ -429,6 +432,7 @@ fun SmartisanDialog(
  * @param message 说明文字。
  * @param confirmText 确认按钮文字。
  * @param dismissText 取消按钮文字。
+ * @param confirmColor 确认按钮文字颜色，见 [SmartisanDialog]。
  * @param onConfirm 确认回调。
  */
 @Composable
@@ -438,6 +442,7 @@ fun SmartisanConfirmDialog(
     message: String,
     confirmText: String? = null,
     dismissText: String? = null,
+    confirmColor: Color = Color.Unspecified,
     onConfirm: () -> Unit,
 ) {
     SmartisanDialog(
@@ -445,6 +450,7 @@ fun SmartisanConfirmDialog(
         title = title,
         confirmText = confirmText,
         dismissText = dismissText,
+        confirmColor = confirmColor,
         onConfirm = onConfirm,
     ) {
         SmartisanText(
