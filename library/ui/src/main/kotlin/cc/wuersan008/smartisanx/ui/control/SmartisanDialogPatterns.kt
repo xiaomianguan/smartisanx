@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -194,8 +195,12 @@ fun SmartisanDialogSectionGroup(
     }
 }
 
-/** 标题色：原版样式里写死的 `#9a000000`（60% 黑）。 */
-private val SmartisanDialogPatternTitleColor = Color(0x9A000000)
+/**
+ * 标题色：原版样式里写死的 `#9a000000`（60% 黑），正是浅色色板的 textSecondary。
+ * 跟随色板取值，深色模式下才不会是深灰字配深色底（深色取 #D2D3D5）。
+ */
+private val SmartisanDialogPatternTitleColor: Color
+    @Composable @ReadOnlyComposable get() = LocalSmartisanColors.current.textSecondary
 
 
 /**
