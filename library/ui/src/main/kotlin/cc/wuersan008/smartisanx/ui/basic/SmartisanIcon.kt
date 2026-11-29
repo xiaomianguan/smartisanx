@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cc.wuersan008.smartisanx.core.anim.SmartisanMotion
@@ -64,6 +66,9 @@ fun SmartisanIcon(
  *
  * 原版标题栏图标的按压反馈是「放大到 1.33 倍 + 切换按压态资源」，
  * 这里保留同样的弹簧放大与触感反馈，并且不使用涟漪。
+ *
+ * [contentDescription] 是按钮本身的无障碍朗读文字（TalkBack 会读出），
+ * 按钮里的图标应传 `contentDescription = null`，避免重复朗读。
  */
 @Composable
 fun SmartisanIconButton(
@@ -102,6 +107,14 @@ fun SmartisanIconButton(
                     enabled = enabled,
                     role = Role.Button,
                     onClick = click,
+                )
+                // 只画图标的按钮没有文字可读：朗读文字挂在按钮这一层。
+                .then(
+                    if (contentDescription != null) {
+                        Modifier.semantics { this.contentDescription = contentDescription }
+                    } else {
+                        Modifier
+                    },
                 ),
         contentAlignment = Alignment.Center,
     ) {
