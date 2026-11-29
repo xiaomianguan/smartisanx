@@ -789,7 +789,7 @@ class SmartisanTitleBarAction private constructor(
 @Composable fun SmartisanGroup(modifier, shape, color, horizontalMargin, content)
 @Composable fun SmartisanGroupDivider(modifier, startIndent)
 @Composable fun SmartisanGroupItem(position, title, modifier, summary, leading, trailing, enabled, selected, showDivider, dividerStartIndent, minHeight, contentPadding, ...)   // SmartisanListItem + the original group background per position
-@Composable fun SmartisanSectionTitle(text: String, modifier: Modifier = Modifier, startIndent: Dp)
+@Composable fun SmartisanSectionTitle(text: String, modifier: Modifier = Modifier, startIndent: Dp, fontWeight: FontWeight = FontWeight.Bold)
 @Composable fun SmartisanCard(modifier, shape, color, content)
 
 @Composable fun SmartisanTabRow(tabs: List<String>, selectedIndex: Int, onSelected: (Int) -> Unit, modifier, scrollable: Boolean = false)   // library-original; the original has no counterpart

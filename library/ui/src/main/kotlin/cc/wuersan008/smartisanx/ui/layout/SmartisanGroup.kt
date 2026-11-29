@@ -42,12 +42,15 @@ import cc.wuersan008.smartisanx.ui.basic.SmartisanText
  *
  * 所以「有标题的分组」和「没标题的分组」排法完全一样：前面都是 14dp 留白，
  * 有标题时标题框的上沿正好落在无标题卡片上沿的位置（原版实测两者都在标题栏下 14dp）。
+ *
+ * [fontWeight] 默认粗体（原版）；想要常规字重的应用可传 [FontWeight.Normal]，留白不变。
  */
 @Composable
 fun SmartisanSectionTitle(
     text: String,
     modifier: Modifier = Modifier,
     startIndent: Dp = SmartisanDimens.SectionTitleStart,
+    fontWeight: FontWeight = FontWeight.Bold,
 ) {
     val colors = LocalSmartisanColors.current
     val typography = LocalSmartisanTypography.current
@@ -68,7 +71,7 @@ fun SmartisanSectionTitle(
             text = text,
             style =
                 typography.sectionTitle.copy(
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = fontWeight,
                     // 原版 shadowColor #2dffffff、shadowDy 2px：白色浮雕，只在浅色底上有意义。
                     shadow = if (colors.isLight) SectionTitleEmboss else null,
                 ),
