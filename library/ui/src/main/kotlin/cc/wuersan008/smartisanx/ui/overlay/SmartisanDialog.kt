@@ -80,6 +80,14 @@ private val DialogTitleHorizontalPadding = 48.dp
 /** 弹窗内容的默认左右留白，对齐原版弹窗内容区的内缩。 */
 private val DialogContentHorizontalPadding = 18.dp
 
+/**
+ * 模态弹窗（[SmartisanDialog]）标题的左右留白：与内容区同为 18dp。
+ *
+ * 模态弹窗的标题栏没有图标按钮，不需要让开 48dp；否则较长的标题（如「正在解压 XZ 文件… 100%」）
+ * 会在本可放下的宽度里提前折行。
+ */
+private val DialogModalTitleHorizontalPadding = DialogContentHorizontalPadding
+
 /** 弹窗内容的默认上下留白。 */
 private val DialogContentVerticalPadding = 16.dp
 
@@ -362,21 +370,7 @@ fun SmartisanDialog(
     val cancelText = dismissText ?: stringResource(R.string.smartisan_cancel)
     val confirmLabel = confirmText ?: stringResource(R.string.smartisan_confirm)
     SmartisanModalWindow(onDismissRequest = onDismissRequest, modifier = modifier) {
-        // 标题：48dp 高、18sp 加粗、居中（原版 smartisan_modal_title）。
-        Box(
-            modifier = Modifier.fillMaxWidth().height(SmartisanDimens.DialogTitleHeight),
-            contentAlignment = Alignment.Center,
-        ) {
-            SmartisanText(
-                text = title,
-                modifier = Modifier.padding(horizontal = DialogTitleHorizontalPadding),
-                style = DialogModalTitleStyle,
-                // 原版弹窗底图没有夜间变体（始终浅色），所以标题固定用原版深色文字。
-                color = smartisanColor(R.color.smartisan_modal_title_text),
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-            )
-        }
+        SmartisanDialogTitle(title)
         // 内容：原版 smartisan_modal_content_background（白底 + 2px 描边）。
         Column(
             modifier =
@@ -412,6 +406,32 @@ fun SmartisanDialog(
                 contentColor = confirmColor,
             )
         }
+    }
+}
+
+/**
+ * 模态弹窗的标题行：48dp 高，标题逐行居中、最多两行，左右留白与内容区相同（18dp）。
+ *
+ * [SmartisanDialog] 用它画标题；自己拼装按钮行的模态弹窗（例如三个按钮）也用它，标题就与库里的一致。
+ *
+ * @param title 标题文字。
+ * @param style 标题字样；默认是原版 `smartisan_modal_dialog.xml` 的 18sp 加粗。
+ */
+@Composable
+fun SmartisanDialogTitle(title: String, style: TextStyle = DialogModalTitleStyle) {
+    Box(
+        modifier = Modifier.fillMaxWidth().height(SmartisanDimens.DialogTitleHeight),
+        contentAlignment = Alignment.Center,
+    ) {
+        SmartisanText(
+            text = title,
+            modifier = Modifier.padding(horizontal = DialogModalTitleHorizontalPadding),
+            style = style,
+            // 原版弹窗底图没有夜间变体（始终浅色），所以标题固定用原版深色文字。
+            color = smartisanColor(R.color.smartisan_modal_title_text),
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+        )
     }
 }
 
