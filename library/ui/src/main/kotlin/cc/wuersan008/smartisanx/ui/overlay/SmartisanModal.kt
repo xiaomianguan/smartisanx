@@ -24,9 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.NonSkippableComposable
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -93,6 +95,9 @@ internal const val SmartisanOverlayExitDurationMillis = 250
  * @param dimAmount 窗口背后的遮罩浓度，原版为 0.54。
  * @param content 外壳内容，纵向排列；底部弹层通常用 `fillMaxWidth()` 铺满。
  */
+// Not skippable: in a SmartisanModalHost its content is drawn there, and every recomposition of the
+// caller (its enter/exit progress) has to reach the host even when the arguments compare equal.
+@NonSkippableComposable
 @Composable
 fun SmartisanModal(
     onDismissRequest: () -> Unit,
@@ -101,6 +106,12 @@ fun SmartisanModal(
     dimAmount: Float = 0.54f,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // 有 SmartisanModalHost 时画在宿主窗口里，不另开对话框窗口（每次打开省掉建窗口的开销）。
+    val host = LocalSmartisanModalHost.current
+    if (host != null) {
+        HostedModal(host, currentCompositionLocalContext, onDismissRequest, modifier, bottom, dimAmount, content)
+        return
+    }
     // 贴底弹层铺到导航栏后面（边到边）：底色延伸进导航栏区域，内容由各弹层按
     // `WindowInsets.navigationBars` 留出。居中弹窗仍让窗口避开系统栏。
     val colors = LocalSmartisanColors.current
