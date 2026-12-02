@@ -1,7 +1,6 @@
 package cc.wuersan008.smartisanx.core.interaction
 
 import android.view.HapticFeedbackConstants
-import android.view.SoundEffectConstants
 import android.view.ViewConfiguration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
@@ -71,18 +70,12 @@ fun InteractionSource.collectSmartisanPressedAsState(): State<Boolean> {
 }
 
 /**
- * 保留 `View.performClick` 的点击音效，并遵循系统「触摸提示音」开关。
+ * 点击回调。点击音效由 Compose 的 `clickable` / `selectable` / `toggleable` 自己播放
+ * （与 `View.performClick` 一致，遵循系统「触摸提示音」开关），这里不再另放一次：
+ * 否则一次点击会响两三声。
  */
 @Composable
-fun smartisanClick(onClick: () -> Unit): () -> Unit {
-    val host = LocalView.current
-    return remember(host, onClick) {
-        {
-            host.playSoundEffect(SoundEffectConstants.CLICK)
-            onClick()
-        }
-    }
-}
+fun smartisanClick(onClick: () -> Unit): () -> Unit = onClick
 
 /** 触发一次与原版一致的虚拟按键触感反馈。 */
 /** 触发一次与原版一致的虚拟按键触感反馈（`HapticFeedbackConstants.VIRTUAL_KEY`）。 */
