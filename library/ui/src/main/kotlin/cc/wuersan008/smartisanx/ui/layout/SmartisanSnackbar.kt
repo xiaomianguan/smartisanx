@@ -95,6 +95,8 @@ import kotlinx.coroutines.delay
  *   传该参数即切换到 `SnackbarWithDrawable` 那套「分隔线 + 图标」形态。
  * @param durationMillis 展示时长；`0` 表示常驻不自动消失。
  * @param onDismiss 淡出结束后回调，配合 [SmartisanSnackbarHost] 清空 state 用。
+ * @param messageMaxLines 文案最多几行。原版是 1 行、末尾省略号；较长的提示（如错误原因）可以放宽，
+ *   提示条随文案变高（底图是 nine-patch）。
  */
 @Composable
 fun SmartisanSnackbar(
@@ -105,6 +107,7 @@ fun SmartisanSnackbar(
     @DrawableRes iconRes: Int? = null,
     durationMillis: Int = SmartisanSnackbarDefaults.DurationShort,
     onDismiss: () -> Unit = {},
+    messageMaxLines: Int = 1,
 ) {
     // 文案 / 按钮变化时视为一条新提示条，重新开始计时。
     var visible by remember(message, actionText, iconRes) { mutableStateOf(true) }
@@ -128,6 +131,7 @@ fun SmartisanSnackbar(
             message = message,
             actionText = actionText,
             iconRes = iconRes,
+            messageMaxLines = messageMaxLines,
             onAction =
                 onAction?.let { callback ->
                     {
@@ -233,12 +237,14 @@ fun rememberSmartisanSnackbarState(): SmartisanSnackbarState = remember { Smarti
  * @param state 提示条状态。
  * @param modifier 外部修饰符。
  * @param contentAlignment 提示条在宿主里的对齐方式，默认底部居中（原版 toast 的 `Gravity.BOTTOM`）。
+ * @param messageMaxLines 文案最多几行，见 [SmartisanSnackbar]。
  */
 @Composable
 fun SmartisanSnackbarHost(
     state: SmartisanSnackbarState,
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.BottomCenter,
+    messageMaxLines: Int = 1,
 ) {
     val data = state.current
     Box(modifier = modifier, contentAlignment = contentAlignment) {
@@ -252,6 +258,7 @@ fun SmartisanSnackbarHost(
                     onAction = data.onAction,
                     durationMillis = data.durationMillis,
                     onDismiss = state::dismiss,
+                    messageMaxLines = messageMaxLines,
                 )
             }
         }
@@ -308,6 +315,7 @@ private fun SmartisanSnackbarBar(
     actionText: String?,
     @DrawableRes iconRes: Int?,
     onAction: (() -> Unit)?,
+    messageMaxLines: Int,
     modifier: Modifier = Modifier,
 ) {
     // 原版把底图给一个 wrap_content 的 LinearLayout，Android 会**自动**把 nine-patch 的
@@ -340,7 +348,7 @@ private fun SmartisanSnackbarBar(
                     ),
             color = SnackbarTextColor,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
+            maxLines = messageMaxLines,
             overflow = TextOverflow.Ellipsis,
         )
         when {
