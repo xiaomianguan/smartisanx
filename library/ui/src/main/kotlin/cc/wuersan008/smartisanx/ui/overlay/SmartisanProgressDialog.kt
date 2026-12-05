@@ -1,5 +1,6 @@
 package cc.wuersan008.smartisanx.ui.overlay
 
+import cc.wuersan008.smartisanx.ui.control.SmartisanProgressBar
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -110,6 +111,7 @@ object SmartisanProgressDialogDefaults {
  * @param dark 深色主题：换深色底图 + 白色文字（原版 `setDarkTheme`）。
  * @param dimAmount 遮罩浓度，与原版同为窗口 `FLAG_DIM_BEHIND`。
  * @param spinnerRes 圆环素材。
+ * @param progress 已知进度 0f..1f：显示横向进度条而不是圆环；`null` 为不确定。
  * @param backgroundRes 卡片底图；`null` 时按 [dark] 自动选。
  */
 @Composable
@@ -126,6 +128,7 @@ fun SmartisanProgressDialog(
     titleColor: Color = Color.Unspecified,
     messageColor: Color = Color.Unspecified,
     spinDurationMillis: Int = SmartisanProgressDialogDefaults.SpinDurationMillis,
+    progress: Float? = null,
 ) {
     SmartisanModal(onDismissRequest = onDismissRequest, dimAmount = dimAmount) {
         SmartisanProgressDialogCard(
@@ -139,6 +142,7 @@ fun SmartisanProgressDialog(
             titleColor = titleColor,
             messageColor = messageColor,
             spinDurationMillis = spinDurationMillis,
+            progress = progress,
         )
     }
 }
@@ -161,6 +165,7 @@ fun SmartisanProgressDialogCard(
     titleColor: Color = Color.Unspecified,
     messageColor: Color = Color.Unspecified,
     spinDurationMillis: Int = SmartisanProgressDialogDefaults.SpinDurationMillis,
+    progress: Float? = null,
 ) {
     val typography = LocalSmartisanTypography.current
     val resolvedBackground =
@@ -201,7 +206,16 @@ fun SmartisanProgressDialogCard(
                 )
             }
         }
-        if (showProgress) {
+        if (showProgress && progress != null) {
+            // 已知进度：横向进度条代替圆环（mashi 的导入、下载、备份）。
+            SmartisanProgressBar(
+                progress = progress,
+                modifier =
+                    Modifier
+                        .padding(horizontal = SmartisanProgressDialogDefaults.MessageHorizontalPadding)
+                        .padding(top = SmartisanProgressDialogDefaults.SpinnerTopMargin),
+            )
+        } else if (showProgress) {
             SmartisanProgressSpinner(
                 res = spinnerRes,
                 modifier = Modifier.padding(top = SmartisanProgressDialogDefaults.SpinnerTopMargin),
