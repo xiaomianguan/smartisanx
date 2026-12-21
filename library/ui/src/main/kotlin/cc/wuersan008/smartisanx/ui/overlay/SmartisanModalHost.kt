@@ -103,14 +103,14 @@ fun SmartisanModalHost(state: SmartisanModalHostState, layerModifier: Modifier =
     CompositionLocalProvider(LocalSmartisanModalHost provides state) {
         Box(Modifier.fillMaxSize()) {
             content()
-            for (entry in state.entries) key(entry) { Layer(entry, layerModifier) }
+            for (entry in state.entries) key(entry) { Layer(entry, entry === state.entries.last(), layerModifier) }
             for (fade in state.fading) key(fade) { FadingDim(state, fade) }
         }
     }
 }
 
 @Composable
-private fun Layer(entry: SmartisanModalHostState.Entry, layerModifier: Modifier) {
+private fun Layer(entry: SmartisanModalHostState.Entry, top: Boolean, layerModifier: Modifier) {
     val locals = entry.locals ?: return
     entry.version // the caller recomposed: draw its content again
     LaunchedEffect(entry) { entry.shown.animateTo(1f, tween(WindowEnterMillis, easing = LinearEasing)) }
@@ -118,22 +118,23 @@ private fun Layer(entry: SmartisanModalHostState.Entry, layerModifier: Modifier)
     val fitted = WindowInsets.systemBars.union(WindowInsets.displayCutout).union(WindowInsets.ime)
     CompositionLocalProvider(locals) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = entry.shown.value }) {
-            // The window's FLAG_DIM_BEHIND; a tap on it is a tap outside the dialog.
+            // The window's FLAG_DIM_BEHIND (only the top dialog window's is drawn: one dim under
+            // it, over the windows below); a tap on it is a tap outside the dialog.
             Box(
                 Modifier
                     .fillMaxSize()
-                    .then(if (entry.dimAmount > 0f) Modifier.background(Color.Black.copy(alpha = entry.dimAmount)) else Modifier)
+                    .then(if (top && entry.dimAmount > 0f) Modifier.background(Color.Black.copy(alpha = entry.dimAmount)) else Modifier)
                     .pointerInput(entry) { detectTapGestures { entry.onDismissRequest() } },
             )
             Column(
                 // Touches on the content stay there (a dialog window takes them all).
                 entry.modifier
                     .align(if (entry.bottom) Alignment.BottomCenter else Alignment.Center)
-                    // A centred dialog window is laid out clear of the system bars and its content
+                    // A centred dialog window is laid out clear of the system bars (and a cutout) and its content
                     // sees no insets at all (it fits them): padded by them, then all consumed.
                     .then(
                         if (entry.bottom) Modifier.statusBarsPadding()
-                        else Modifier.windowInsetsPadding(WindowInsets.systemBars).consumeWindowInsets(fitted),
+                        else Modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)).consumeWindowInsets(fitted),
                     )
                     .fillMaxWidth()
                     .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false) } }
