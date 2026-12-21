@@ -190,7 +190,14 @@ internal fun HostedModal(
         host.entries.add(entry)
         onDispose {
             host.entries.remove(entry)
-            if (entry.dimAmount > 0f) host.fading.add(SmartisanModalHostState.Fade(entry.dimAmount, entry.shown.value))
+            // The window manager keeps one dim and moves it under the next dimming window: no fade
+            // while a modal left below dims as much (two dims together flashed darker), only the rest.
+            val below = host.entries.lastOrNull()?.dimAmount ?: 0f
+            if (entry.dimAmount > below) {
+                // Over the dim below, a fade from `from` composes to the closed modal's own dim at first.
+                val from = (1f - (1f - entry.dimAmount * entry.shown.value) / (1f - below)) / entry.dimAmount
+                host.fading.add(SmartisanModalHostState.Fade(entry.dimAmount, from.coerceIn(0f, 1f)))
+            }
         }
     }
 }
