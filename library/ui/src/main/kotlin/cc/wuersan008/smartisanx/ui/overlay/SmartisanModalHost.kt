@@ -95,20 +95,22 @@ class SmartisanModalHostState {
  * edge, under the navigation bar, below the status bar; centred: clear of the
  * system bars), a tap outside the content asking to dismiss. Back is the app's to
  * route to [SmartisanModalHostState.dismissTop] (the library has no activity).
+ * [layerModifier] goes on each modal's content, where a dialog window's own would be (the app's focus and accessibility
+ * handling for a modal in its window); none by default.
  */
 @Composable
-fun SmartisanModalHost(state: SmartisanModalHostState, content: @Composable () -> Unit) {
+fun SmartisanModalHost(state: SmartisanModalHostState, layerModifier: Modifier = Modifier, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalSmartisanModalHost provides state) {
         Box(Modifier.fillMaxSize()) {
             content()
-            for (entry in state.entries) key(entry) { Layer(entry) }
+            for (entry in state.entries) key(entry) { Layer(entry, layerModifier) }
             for (fade in state.fading) key(fade) { FadingDim(state, fade) }
         }
     }
 }
 
 @Composable
-private fun Layer(entry: SmartisanModalHostState.Entry) {
+private fun Layer(entry: SmartisanModalHostState.Entry, layerModifier: Modifier) {
     val locals = entry.locals ?: return
     entry.version // the caller recomposed: draw its content again
     LaunchedEffect(entry) { entry.shown.animateTo(1f, tween(WindowEnterMillis, easing = LinearEasing)) }
@@ -134,7 +136,8 @@ private fun Layer(entry: SmartisanModalHostState.Entry) {
                         else Modifier.windowInsetsPadding(WindowInsets.systemBars).consumeWindowInsets(fitted),
                     )
                     .fillMaxWidth()
-                    .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false) } },
+                    .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false) } }
+                    .then(layerModifier),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = entry.content,
             )
