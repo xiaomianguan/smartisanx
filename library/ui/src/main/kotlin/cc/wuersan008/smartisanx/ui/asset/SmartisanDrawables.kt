@@ -289,8 +289,12 @@ object SmartisanDrawables {
     /** 弹窗按钮之间的竖分隔线。 */
     @DrawableRes val DialogButtonDivider = R.drawable.revone_button_dialog_vertical_divider
 
-    /** 页面底色（weather 的 list_bg，含夜间变体）。 */
-    @DrawableRes val PageBackground = R.drawable.list_bg
+    /**
+     * 页面底色（weather 的 list_bg，含夜间变体）。改名为 smartisanx_page_bg：
+     * 华为 EMUI 9 / HarmonyOS 2 的 HwResources 按资源名替换名为 list_bg 的 drawable，
+     * 应用内切到深色时仍返回日间底纹，页面底色不变暗、文字看不清。
+     */
+    @DrawableRes val PageBackground = R.drawable.smartisanx_page_bg
 
     /** 标题栏刷新图标 selector。 */
     @DrawableRes val IconRefresh = R.drawable.standard_icon_refresh_selector
@@ -301,7 +305,7 @@ object SmartisanDrawables {
     /** 标题栏「完成」图标 selector。 */
     @DrawableRes val IconConfirm = R.drawable.standard_icon_hignlight_confirm_selector
     /** 页面列表底色（weather 的 list_bg，含夜间变体）。 */
-    @DrawableRes val ListBackground = R.drawable.list_bg
+    @DrawableRes val ListBackground = R.drawable.smartisanx_page_bg
 
     /** 菜单项按压背景（原版 `menu_item_selector`，方角 + 1px 描边；原版 `menu_list_item.xml` 的九宫格菜单用它）。 */
     @DrawableRes val MenuItemSelector = R.drawable.menu_item_selector
