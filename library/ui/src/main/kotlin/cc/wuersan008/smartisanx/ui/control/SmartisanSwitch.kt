@@ -552,6 +552,7 @@ fun SmartisanSwitch(
  * @param style 开关的位图风格，默认与 [SmartisanSwitch] 相同。
  * @param position 该行在分组卡片里的位置；传入时整行画上原版的分组卡片底图与向外投影
  *   （设置页里的开关行都长在白色卡片里），传 `null` 则保持透明，由外层的卡片行提供底色。
+ * @param summaryMaxLines 摘要最多几行；说明文字需要完整显示时传 `Int.MAX_VALUE`。
  */
 @Composable
 fun SmartisanSwitchRow(
@@ -564,6 +565,7 @@ fun SmartisanSwitchRow(
     style: SmartisanSwitchStyle = SmartisanSwitchStyle.Music,
     position: SmartisanGroupRowPosition? = null,
     leading: (@Composable () -> Unit)? = null,
+    summaryMaxLines: Int = 2,
 ) {
     val colors = LocalSmartisanColors.current
     val typography = LocalSmartisanTypography.current
@@ -635,7 +637,7 @@ fun SmartisanSwitchRow(
                     modifier = Modifier.padding(top = 2.dp),
                     style = typography.listItemSecondary,
                     color = if (enabled) colors.textTertiary else colors.textDisabled,
-                    maxLines = 2,
+                    maxLines = summaryMaxLines,
                 )
             }
         }
